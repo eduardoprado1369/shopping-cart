@@ -5,6 +5,12 @@ function createProductImageElement(imageSource) {
   return img;
 }
 
+function updateLocalStorage() {
+  const cartItemSection = document.getElementsByClassName('cart__items');
+  // saveCartItems(cartItemSection[0].innerText);
+  saveCartItems(cartItemSection[0].innerHTML);
+}
+
 function createCustomElement(element, className, innerText) {
   const e = document.createElement(element);
   e.className = className;
@@ -32,6 +38,7 @@ function getSkuFromProductItem(item) {
 
 function cartItemClickListener(event) {
     event.target.remove();
+    updateLocalStorage();
 }
 
 function calculatePrice(salePrice) {
@@ -46,8 +53,9 @@ function calculatePrice(salePrice) {
 function createCartItemElement({ sku, name, salePrice }) {
   const cartItemSection = document.getElementsByClassName('cart__items');
   const li = document.createElement('li');
+  // console.log(salePrice.toString());
   li.className = 'cart__item';
-  li.innerText = `SKU: ${sku} | NAME: ${name} | PRICE: ${salePrice}`;
+  li.innerText = `SKU: ${sku} | NAME: ${name} | PRICE: $${salePrice}`;
   li.addEventListener('click', cartItemClickListener);
   cartItemSection[0].appendChild(li);
   const cartItem = document.getElementsByClassName('cart__item');
@@ -70,18 +78,18 @@ function getItemInfo(event) {
   return fetchItem(productId);
 }
 
-function updateLocalStorage() {
-  const cartItemSection = document.getElementsByClassName('cart__items');
-  // saveCartItems(cartItemSection[0].innerText);
-  saveCartItems(cartItemSection[0].innerText);
-}
+// function updateLocalStorage() {
+//   const cartItemSection = document.getElementsByClassName('cart__items');
+//   // saveCartItems(cartItemSection[0].innerText);
+//   saveCartItems(cartItemSection[0].innerText);
+// }
 
 async function getElementId() {
 const itemAdd = document.getElementsByClassName('item__add');
 for (let index = 0; index < itemAdd.length; index += 1) {
   itemAdd[index].addEventListener('click', async (event) => {
   const itemInfo = await getItemInfo(event);
-  const { id: sku, title: name, base_price: salePrice } = itemInfo;
+  const { id: sku, title: name, price: salePrice } = itemInfo;
   const skuTitleSalePrice = { sku, name, salePrice };
   createCartItemElement(skuTitleSalePrice);
   updateLocalStorage();
@@ -106,8 +114,13 @@ for (let index = 0; index < itemAdd.length; index += 1) {
 
 function getLocalStorageItems() {
 const cartItemSection = document.getElementsByClassName('cart__items');
+// console.log(cartItemSection.children);
+for (let index = 0; index < cartItemSection.length; index += 1) {
+cartItemSection[index].addEventListener('click', cartItemClickListener);
+}
 const savedItems = getSavedCartItems();
 cartItemSection[0].innerHTML = savedItems;
+console.log(cartItemSection[0]);
 // localStorage.getItem('cartItems');
 // console.log(localStorage.getItem('cartItems'));
 // console.log(getSavedCartItems());
@@ -129,10 +142,13 @@ cartItemSection[0].innerHTML = '';
 // const cartItem = document.getElementsByClassName('cart__item');
  // console.log(cartItem);
 
+const cartItemSection = document.getElementsByClassName('cart__items');
+setTimeout(() => console.log(cartItemSection[0].children), 3000);
+
 window.onload = async () => {
  await makeProducts('computador');
  await getElementId();
- const cartItemSection = document.getElementsByClassName('cart__items');
+ // const cartItemSection = document.getElementsByClassName('cart__items');
  console.log(cartItemSection[0].innerText);
  // await saveCartItems(cartItemSection[0].innerText);
  // await getSavedCartItems();
