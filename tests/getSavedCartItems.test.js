@@ -4,6 +4,12 @@ const getSavedCartItems = require('../helpers/getSavedCartItems');
 localStorageSimulator('getItem');
 
 describe('4 - Teste a função getSavedCartItems', () => {
-  // implemente seus testes aqui
-  fail('Teste vazio');
+  it('Testa se localStorage.getItem é chamado', () => {
+    getSavedCartItems()
+    expect(localStorage.getItem).toHaveBeenCalled()
+  })
+  it('Testa se localStorage é chaamdo com cartItems como parâmetro', () => {
+    getSavedCartItems('cartItems')
+    expect(localStorage.getItem).toHaveBeenCalledWith('cartItems')
+  })
 });
