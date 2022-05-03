@@ -1,15 +1,3 @@
-// const { fetchItem } = require("./helpers/fetchItem");
-
-// const saveCartItems = require("./helpers/saveCartItems");
-
-// const saveCartItems = require("./helpers/saveCartItems");
-
-// const getSavedCartItems = require("./helpers/getSavedCartItems");
-
-// const getSavedCartItems = require('./helpers/getSavedCartItems');
-
-// const { fetchItem } = require("./helpers/fetchItem");
-
 function createProductImageElement(imageSource) {
   const img = document.createElement('img');
   img.className = 'item__image';
@@ -46,13 +34,26 @@ function cartItemClickListener(event) {
     event.target.remove();
 }
 
+function calculatePrice(salePrice) {
+  // const totalPrice = 
+  // const totalPrice = document.getElementsByClassName('total-price');
+  // const priceNumberValue = totalPrice[0].innerText.replace(/\D/g, '');
+  // console.log(priceNumberValue);
+  totalPrice[0].innerHTML = `Subtotal: <strong>${salePrice.toLocaleString('pt-BR',
+  { style: 'currency', currency: 'BRL' })}</strong>`;
+  }
+
 function createCartItemElement({ sku, name, salePrice }) {
   const cartItemSection = document.getElementsByClassName('cart__items');
   const li = document.createElement('li');
   li.className = 'cart__item';
-  li.innerText = `SKU: ${sku} | NAME: ${name} | PRICE: $${salePrice}`;
+  li.innerText = `SKU: ${sku} | NAME: ${name} | PRICE: ${salePrice}`;
   li.addEventListener('click', cartItemClickListener);
   cartItemSection[0].appendChild(li);
+  const cartItem = document.getElementsByClassName('cart__item');
+  // console.log(cartItem);
+  // console.log(salePrice);
+  // calculatePrice(salePrice);
   return li;
 }
 async function makeProducts(productName) {
@@ -69,6 +70,12 @@ function getItemInfo(event) {
   return fetchItem(productId);
 }
 
+function updateLocalStorage() {
+  const cartItemSection = document.getElementsByClassName('cart__items');
+  // saveCartItems(cartItemSection[0].innerText);
+  saveCartItems(cartItemSection[0].innerText);
+}
+
 async function getElementId() {
 const itemAdd = document.getElementsByClassName('item__add');
 for (let index = 0; index < itemAdd.length; index += 1) {
@@ -77,19 +84,50 @@ for (let index = 0; index < itemAdd.length; index += 1) {
   const { id: sku, title: name, base_price: salePrice } = itemInfo;
   const skuTitleSalePrice = { sku, name, salePrice };
   createCartItemElement(skuTitleSalePrice);
+  updateLocalStorage();
   });
   }
 }
 
-function refreshesCart() {
-const itemAdd = document.getElementsByClassName('item__add');
+// function updateLocalStorage() {
+//   const cartItemSection = document.getElementsByClassName('cart__items');
+//   // saveCartItems(cartItemSection[0].innerText);
+//   saveCartItems(cartItemSection[0].innerText);
+// }
+
+// function refreshesCart() {
+// const itemAdd = document.getElementsByClassName('item__add');
+// for (let index = 0; index < itemAdd.length; index += 1) {
+// itemAdd[index].addEventListener('click', () => {
+// updateLocalStorage();
+// });
+// }
+// }
+
+function getLocalStorageItems() {
 const cartItemSection = document.getElementsByClassName('cart__items');
-for (let index = 0; index < itemAdd.length; index += 1) {
-itemAdd[index].addEventListener('click', () => {
-saveCartItems(cartItemSection[0].innerText);
+const savedItems = getSavedCartItems();
+cartItemSection[0].innerHTML = savedItems;
+// localStorage.getItem('cartItems');
+// console.log(localStorage.getItem('cartItems'));
+// console.log(getSavedCartItems());
+}
+
+function makeCartEmpty() {
+const emptyButton = document.getElementsByClassName('empty-cart');
+const cartItemSection = document.getElementsByClassName('cart__items');
+emptyButton[0].addEventListener('click', () => {
+localStorage.clear();
+cartItemSection[0].innerHTML = '';
 });
 }
-}
+
+// function calculatePrice(salePrice) {
+// const totalPrice = document.getElementsByClassName('total-price');
+// totalPrice[0].innerText = 'teste'; 
+// }
+// const cartItem = document.getElementsByClassName('cart__item');
+ // console.log(cartItem);
 
 window.onload = async () => {
  await makeProducts('computador');
@@ -98,5 +136,7 @@ window.onload = async () => {
  console.log(cartItemSection[0].innerText);
  // await saveCartItems(cartItemSection[0].innerText);
  // await getSavedCartItems();
- refreshesCart();
+ getLocalStorageItems();
+ makeCartEmpty();
+ saveCartItems(cartItemSection[0].innerHTML);
 };
